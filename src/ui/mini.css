@@ -1,0 +1,35 @@
+html,body{margin:0;background:transparent;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none;color:#EDEFF3}
+#root{height:100vh;display:flex;align-items:flex-end;justify-content:flex-end}
+#stack{display:inline-flex;flex-direction:column;align-items:flex-end;gap:6px;padding:2px}
+.mini{display:flex;align-items:center;gap:8px;padding:2px 12px 2px 2px;border-radius:999px;background:rgba(20,22,27,.78);cursor:grab;transition:background .3s}
+body.clear .mini{background:transparent;text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.av{position:relative;width:60px;height:60px;display:grid;place-items:center;flex:none}
+#miniav{display:block;width:44px;height:44px}
+.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:3.5;stroke-linecap:round}
+.ring .tr{stroke:rgba(255,255,255,.18)}
+.ring .pg{stroke-dasharray:172.8;stroke-dashoffset:172.8;transition:stroke-dashoffset .5s linear,stroke .4s}
+.ring.spin{animation:rot 2.4s linear infinite}
+@keyframes rot{to{transform:rotate(270deg)}}
+.tx{display:flex;flex-direction:column;line-height:1.15;min-width:64px}
+.tx b{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-size:20px;font-weight:600}
+.tx small{font-size:11px;opacity:.75;white-space:nowrap}
+.ctrl{display:none;gap:4px}
+.mini:hover .ctrl{display:flex}
+button{font:inherit;color:inherit;cursor:pointer}
+.ctrl button{width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.18);font-size:11px;padding:0;display:grid;place-items:center}
+.ctrl button:hover{background:rgba(255,255,255,.3)}
+.alert{display:none;flex-direction:column;gap:6px;width:240px;box-sizing:border-box;padding:12px;border-radius:12px;background:rgba(28,31,38,.97);font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.alert.show{display:flex}
+.alert b{font-size:14px}
+.alert .cd{height:4px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}
+.alert .cd i{display:block;height:100%;width:100%;background:#3DD6A3;transition:width .25s linear}
+.alert small{opacity:.7}
+.ab{display:flex;gap:6px}
+.ab button{flex:1;padding:6px 8px;font-size:12px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.1)}
+.ab button:first-child{background:#3DD6A3;color:#10201A;border-color:#3DD6A3;font-weight:600}
+.menu{display:none;width:200px;box-sizing:border-box;padding:6px;border-radius:10px;background:rgba(28,31,38,.97);font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.menu.show{display:block}
+.menu div{padding:6px 8px;border-radius:6px;cursor:pointer}
+.menu div:hover{background:rgba(255,255,255,.1)}
+.menu hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:4px 0}

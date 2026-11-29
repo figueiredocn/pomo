@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pomo</title>
+  </head>
+  <body>
+    <div id="root">
+      <div id="stack">
+        <div class="alert" id="alert">
+          <b id="alTitle"></b>
+          <span id="alSub"></span>
+          <div class="cd" id="alCd"><i id="cdb"></i></div>
+          <small id="cdt"></small>
+          <div class="ab">
+            <button id="aYes" type="button"></button>
+            <button id="aNo" type="button"></button>
+          </div>
+        </div>
+        <div class="menu" id="menu"></div>
+        <div class="mini" id="mini">
+          <div class="av">
+            <svg class="ring" viewBox="0 0 60 60" aria-hidden="true">
+              <circle class="tr" cx="30" cy="30" r="27.5" />
+              <circle class="pg" cx="30" cy="30" r="27.5" />
+            </svg>
+            <span id="miniav"></span>
+          </div>
+          <div class="tx"><b id="mt">25:00</b><small id="ml">Pronto</small></div>
+          <div class="ctrl">
+            <button id="bPlay" type="button" title="Iniciar / pausar" aria-label="Iniciar ou pausar">▶</button>
+            <button id="bSkip" type="button" title="Pular fase" aria-label="Pular fase">⏭</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/ui/mini.ts"></script>
+  </body>
+</html>
