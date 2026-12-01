@@ -21,6 +21,13 @@ describe('settings', () => {
     expect(activeProfile(s).id).toBe('classico');
   });
 
+  it('verificação de atualização vem ligada e lembra a versão dispensada', () => {
+    const st = memStore();
+    expect(loadSettings(st)).toMatchObject({ checkUpdates: true, dismissedUpdate: null });
+    updateSettings({ dismissedUpdate: '0.2.0', checkUpdates: false }, st);
+    expect(loadSettings(st)).toMatchObject({ checkUpdates: false, dismissedUpdate: '0.2.0' });
+  });
+
   it('updateSettings mescla sem apagar o que outra janela gravou', () => {
     const st = memStore();
     updateSettings({ dx: 12, dy: 8 }, st);

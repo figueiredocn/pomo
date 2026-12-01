@@ -1,4 +1,4 @@
-export type SoundName = 'focusEnd' | 'breakStart' | 'breakEnd';
+export type SoundName = 'focusEnd' | 'breakStart' | 'breakEnd' | 'update';
 
 // Acorde ascendente (fim do foco), duas notas descendentes (início do descanso),
 // e três notas suaves chamando de volta (fim do descanso).
@@ -6,6 +6,8 @@ const NOTES: Record<SoundName, number[]> = {
   focusEnd: [523.25, 659.25, 783.99],
   breakStart: [659.25, 523.25],
   breakEnd: [392.0, 523.25, 659.25],
+  // Dois toques curtos e agudos: o Plin avisando de uma versão nova.
+  update: [783.99, 987.77],
 };
 
 let ctx: AudioContext | null = null;

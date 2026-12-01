@@ -5,9 +5,12 @@ import type { AvatarState, Mode, Snapshot } from '../core/machine';
 import { formatTime } from '../core/machine';
 import { allProfiles, type Settings } from '../core/settings';
 import { PHASE_LABEL } from '../avatar/avatar';
+import type { UpdateInfo } from '../core/update';
 
 export interface TrayApi {
   settings: () => Settings;
+  update: () => UpdateInfo | null;
+  openUpdate: () => void;
   toggle: () => void;
   skip: () => void;
   reset: () => void;
@@ -66,7 +69,12 @@ async function buildMenu(s: Snapshot): Promise<Menu> {
     CheckMenuItem.new({ text: 'Pomodoro', checked: s.mode === 'pomodoro', action: () => api.setMode('pomodoro') }),
     CheckMenuItem.new({ text: 'Timer livre', checked: s.mode === 'free', action: () => api.setMode('free') }),
   ]);
+  const up = api.update();
+  const head = up
+    ? [MenuItem.new({ text: `⬆ Atualização disponível: v${up.version}`, action: () => api.openUpdate() }), sep()]
+    : [];
   const items = await Promise.all([
+    ...head,
     MenuItem.new({ text: toggleText(s), action: () => api.toggle() }),
     MenuItem.new({ text: 'Pular fase', action: () => api.skip() }),
     MenuItem.new({ text: 'Reiniciar', action: () => api.reset() }),
@@ -101,7 +109,7 @@ export async function initTray(a: TrayApi, s: Snapshot, avatar: AvatarState): Pr
 
 function menuKey(s: Snapshot): string {
   const st = api.settings();
-  return `${s.phase}|${s.paused}|${s.mode}|${st.profileId}|${st.custom.length}`;
+  return `${s.phase}|${s.paused}|${s.mode}|${st.profileId}|${st.custom.length}|${api.update()?.version ?? ''}`;
 }
 
 /** Atualiza ícone, dica (tooltip) e menu da bandeja conforme o estado. */
@@ -114,7 +122,9 @@ export async function refreshTray(s: Snapshot, avatar: AvatarState): Promise<voi
       await tray.setIcon(await loadIcon(key));
       currentIcon = key;
     }
-    const tip = `Pomo · ${PHASE_LABEL[avatar]}${s.phase === 'confirmBreak' || s.phase === 'awaitFocus' ? '' : ' · ' + formatTime(s.seconds)}`;
+    const tip =
+      `Pomo · ${PHASE_LABEL[avatar]}${s.phase === 'confirmBreak' || s.phase === 'awaitFocus' ? '' : ' · ' + formatTime(s.seconds)}` +
+      (api.update() ? ' · atualização disponível' : '');
     if (tip !== currentTip) {
       await tray.setTooltip(tip);
       currentTip = tip;

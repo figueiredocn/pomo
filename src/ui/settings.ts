@@ -13,12 +13,19 @@ import {
   type Settings,
 } from '../core/settings';
 import { todayTotals } from '../core/history';
+import { availableUpdate, describeUpdate, loadUpdateState, previewState, saveUpdateState } from '../core/update';
 import { play } from '../audio/audio';
 import { SHORTCUTS } from '../platform/shortcuts';
+import { appVersion, openRelease, runCheck } from '../platform/updater';
 
 const app = document.getElementById('app')!;
 let s: Settings = loadSettings();
 let autostart = false;
+let appVer = '';
+
+function lastCheckText(ts: number): string {
+  return new Date(ts).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
 
 function esc(t: string): string {
   return t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -40,6 +47,9 @@ function render(): void {
   const readonly = !!p.builtin;
   const totals = todayTotals();
   const dis = readonly ? 'disabled' : '';
+  const upState = loadUpdateState();
+  const avail = availableUpdate(upState, appVer);
+  const checked_ = upState && !upState.latest?.preview ? ` Última verificação: ${lastCheckText(upState.lastCheck)}.` : '';
   app.innerHTML = `
     <h1>🍅 Pomo – Configurações</h1>
 
@@ -96,6 +106,19 @@ function render(): void {
       <div class="row"><label for="ct">Clique atravessa a mini-janela</label><input id="ct" type="checkbox" ${s.clickThrough ? 'checked' : ''} /></div>
       <p class="hint">Com o clique atravessando, use o ícone da bandeja ou os atalhos para controlar o relógio.</p>
       <div class="btns"><button id="home" type="button">Voltar ao canto</button></div>
+    </section>
+
+    <section>
+      <h2>Atualizações</h2>
+      <div class="row"><span>Versão instalada</span><b>v${esc(appVer)}</b></div>
+      <div class="row"><label for="chk">Verificar atualizações automaticamente</label><input id="chk" type="checkbox" ${s.checkUpdates ? 'checked' : ''} /></div>
+      <p class="hint">${esc(describeUpdate(upState, appVer))}${esc(checked_)}</p>
+      <div class="btns">
+        <button id="bnow" type="button">Verificar agora</button>
+        ${avail && !avail.preview ? `<button id="bget" type="button">Baixar v${esc(avail.version)}</button>` : ''}
+        <button id="bprev" type="button">Ver o aviso do Plin</button>
+      </div>
+      <p class="hint">O app só pergunta ao GitHub qual é a última versão publicada (no máximo a cada 6 horas) e abre a página para você baixar.</p>
     </section>
 
     <section>
@@ -181,6 +204,25 @@ function bind(): void {
     await emit('reset-position');
   });
 
+  on('chk', 'change', () => save({ checkUpdates: checked('chk') }));
+  on('bnow', 'click', async () => {
+    const b = document.getElementById('bnow') as HTMLButtonElement;
+    b.disabled = true;
+    b.textContent = 'Verificando…';
+    await runCheck(true);
+    render();
+  });
+  on('bget', 'click', () => {
+    const u = availableUpdate(loadUpdateState(), appVer);
+    if (u) void openRelease(u.url);
+  });
+  on('bprev', 'click', async () => {
+    await save({ dismissedUpdate: null });
+    saveUpdateState(previewState());
+    await emit('update-changed');
+    render();
+  });
+
   on('auto', 'change', async () => {
     try {
       if (checked('auto')) await enable();
@@ -195,6 +237,7 @@ function bind(): void {
 
 async function main(): Promise<void> {
   autostart = await isEnabled().catch(() => false);
+  appVer = await appVersion();
   render();
   const win = getCurrentWindow();
   // Fechar só esconde; o app continua na bandeja.

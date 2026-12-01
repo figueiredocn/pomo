@@ -18,6 +18,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Conferir se as versões dos arquivos batem entre si
+        run: node scripts/version.mjs check
       - run: npm test
       - run: npm run build
 
@@ -38,6 +40,10 @@ jobs:
         with:
           workspaces: './src-tauri -> target'
       - run: npm ci
+      - name: Conferir se a versão do app é a da tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: node scripts/version.mjs check "${GITHUB_REF_NAME#v}"
       - run: npm run tauri build
       - name: Guardar o instalador como artefato
         uses: actions/upload-artifact@v4
@@ -50,4 +56,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: src-tauri/target/release/bundle/nsis/*.exe
-          draft: true
+          # Precisa ser público: o app consulta releases/latest, que ignora rascunhos.
+          draft: false
+          generate_release_notes: true

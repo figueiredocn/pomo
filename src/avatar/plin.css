@@ -1,0 +1,12 @@
+.plin{display:block;overflow:visible}
+.plin-bob{transform-box:view-box;transform-origin:120px 196px;animation:plin-bob 1.8s ease-in-out infinite}
+.plin-sign{transform-box:view-box;transform-origin:120px 128px;animation:plin-sway 2.6s ease-in-out infinite}
+.plin-bulb{animation:plin-bulb 1.4s ease-in-out infinite}
+.plin-ping{transform-box:fill-box;transform-origin:center;animation:plin-ping 1.4s ease-out infinite}
+.plin-eye{transform-box:fill-box;transform-origin:center;animation:plin-eye 4.5s infinite}
+@keyframes plin-bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-4px) scale(1.01,.99)}}
+@keyframes plin-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes plin-bulb{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes plin-ping{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+@keyframes plin-eye{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.plin *{animation:none!important}}

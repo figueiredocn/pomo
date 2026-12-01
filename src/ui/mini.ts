@@ -1,9 +1,13 @@
 import './mini.css';
 import '../avatar/avatar.css';
+import '../avatar/plin.css';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { mountAvatar, setAvatarState, PHASE_COLOR, PHASE_LABEL } from '../avatar/avatar';
+import { mountPlin } from '../avatar/plin';
 import { Machine, avatarStateOf, formatTime, type Mode } from '../core/machine';
+import { availableUpdate, loadUpdateState, showUpdateCard, type UpdateInfo } from '../core/update';
+import { appVersion, openRelease, runCheck } from '../platform/updater';
 import { activeProfile, durationsOf, loadSettings, updateSettings, type Settings } from '../core/settings';
 import { addSession } from '../core/history';
 import { play } from '../audio/audio';
@@ -35,6 +39,28 @@ const pg = document.querySelector<SVGCircleElement>('.ring .pg')!;
 const alertEl = $('alert');
 const menuEl = $('menu');
 const RING_LEN = 172.8;
+
+// ---- aviso de atualização (Plin) ----
+const updateEl = $('update');
+mountPlin($('plinHost'), 176);
+let appVer = '0.0.0';
+let update: UpdateInfo | null = null;
+/** O usuário clicou no selo: mostra o cartão mesmo durante o foco. */
+let forcedCard = false;
+/** Última versão para a qual já tocamos o som, para avisar só uma vez. */
+let notified: string | null = null;
+
+function refreshUpdate(): void {
+  const found = availableUpdate(loadUpdateState(), appVer);
+  update = found && (settings.checkUpdates || found.preview) ? found : null;
+  if (!update) forcedCard = false;
+}
+
+function dismissUpdate(): void {
+  if (update) settings = updateSettings({ dismissedUpdate: update.version });
+  forcedCard = false;
+  render();
+}
 
 function applyConfig(): void {
   machine.setConfig(durationsOf(activeProfile(settings)), settings.confirmSec);
@@ -81,6 +107,20 @@ function render(): void {
     $('cdt').style.display = 'none';
     $('aYes').textContent = 'Voltar ao foco';
     $('aNo').style.display = 'none';
+  }
+
+  // O Plin só aparece fora do foco; durante o estudo fica apenas o selo discreto no avatar.
+  document.body.classList.toggle('has-update', !!update);
+  const dismissed = !!update && settings.dismissedUpdate === update.version;
+  const showCard =
+    !asking && !waiting && showUpdateCard({ available: !!update, dismissed, forced: forcedCard, phase: s.phase });
+  updateEl.classList.toggle('show', showCard);
+  if (showCard && update) {
+    $('upSub').textContent = `v${update.version} · você usa v${appVer}${update.preview ? ' (simulação)' : ''}`;
+    if (!forcedCard && notified !== update.version) {
+      notified = update.version;
+      play('update', settings.volume, settings.sound);
+    }
   }
 
   void refreshTray(s, st);
@@ -133,6 +173,15 @@ $('aYes').addEventListener('click', () => {
   else machine.confirmFocus();
 });
 $('aNo').addEventListener('click', () => machine.confirmBreak(false));
+$('upLater').addEventListener('click', dismissUpdate);
+$('upGo').addEventListener('click', () => {
+  if (update) void openRelease(update.url);
+  dismissUpdate();
+});
+$('upBadge').addEventListener('click', () => {
+  forcedCard = true;
+  render();
+});
 
 // ---- arrastar a mini-janela ----
 document.addEventListener('mousedown', (e) => {
@@ -155,6 +204,11 @@ void listen('settings-changed', () => {
   applyConfig();
   applyAppearance();
   if (settings.mode !== machine.mode) machine.setMode(settings.mode);
+  refreshUpdate();
+  render();
+});
+void listen('update-changed', () => {
+  refreshUpdate();
   render();
 });
 void listen('reset-position', () => void resetPosition());
@@ -167,7 +221,16 @@ function setMode(mode: Mode): void {
 
 async function main(): Promise<void> {
   applyAppearance();
+  appVer = await appVersion();
+  refreshUpdate();
   render();
+  // Primeira consulta ~15 s depois de abrir (sem atrasar a inicialização); depois, a cada 6 h
+  // (a checagem a cada 30 min só decide se já está na hora).
+  const autoCheck = async (): Promise<void> => {
+    if (settings.checkUpdates) await runCheck(false);
+  };
+  setTimeout(() => void autoCheck(), 15000);
+  setInterval(() => void autoCheck(), 30 * 60 * 1000);
   setInterval(() => {
     machine.tick();
     render();
@@ -185,6 +248,10 @@ async function main(): Promise<void> {
     await initTray(
       {
         settings: () => settings,
+        update: () => update,
+        openUpdate: () => {
+          if (update) void openRelease(update.url);
+        },
         toggle: () => machine.toggle(),
         skip: () => machine.skip(),
         reset: () => machine.reset(),

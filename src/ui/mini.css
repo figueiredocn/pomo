@@ -14,8 +14,13 @@ body.clear .mini{background:transparent;text-shadow:0 1px 3px rgba(0,0,0,.85)}
 .tx{display:flex;flex-direction:column;line-height:1.15;min-width:64px}
 .tx b{font-family:ui-monospace,"JetBrains Mono",Consolas,monospace;font-size:20px;font-weight:600}
 .tx small{font-size:11px;opacity:.75;white-space:nowrap}
-.ctrl{display:none;gap:4px}
+/* Os botões ocupam o lugar do tempo ao passar o mouse: a janela não muda de tamanho,
+   então o avatar e o selo não saem de baixo do cursor. */
+.mid{display:grid;align-items:center}
+.mid>*{grid-area:1/1}
+.ctrl{display:none;gap:4px;justify-self:start}
 .mini:hover .ctrl{display:flex}
+.mini:hover .tx{visibility:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
 .ctrl button{width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.18);font-size:11px;padding:0;display:grid;place-items:center}
 .ctrl button:hover{background:rgba(255,255,255,.3)}
@@ -33,3 +38,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .menu div{padding:6px 8px;border-radius:6px;cursor:pointer}
 .menu div:hover{background:rgba(255,255,255,.1)}
 .menu hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:4px 0}
+.update{display:none;flex-direction:column;align-items:center;gap:6px;width:240px;box-sizing:border-box;padding:12px;border-radius:12px;background:rgba(28,31,38,.97);font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.update.show{display:flex}
+.update b{font-size:14px}
+.update span#upSub{opacity:.75;font-size:12px}
+.update .ab{width:100%}
+.badge{display:none;position:absolute;right:-2px;bottom:-2px;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:2px solid #14161B;background:#7C6CF0;color:#fff;font-size:10px;line-height:1;padding:0;place-items:center;cursor:pointer;animation:badge-pulse 2s ease-in-out infinite}
+body.has-update .badge{display:grid}
+@keyframes badge-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.badge{animation:none}}

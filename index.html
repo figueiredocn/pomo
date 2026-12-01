@@ -8,6 +8,15 @@
   <body>
     <div id="root">
       <div id="stack">
+        <div class="update" id="update">
+          <div id="plinHost"></div>
+          <b>Nova versão do Pomo</b>
+          <span id="upSub"></span>
+          <div class="ab">
+            <button id="upGo" type="button">Baixar</button>
+            <button id="upLater" type="button">Depois</button>
+          </div>
+        </div>
         <div class="alert" id="alert">
           <b id="alTitle"></b>
           <span id="alSub"></span>
@@ -26,11 +35,14 @@
               <circle class="pg" cx="30" cy="30" r="27.5" />
             </svg>
             <span id="miniav"></span>
+            <button id="upBadge" class="badge" type="button" title="Atualização disponível" aria-label="Atualização disponível">⬆</button>
           </div>
-          <div class="tx"><b id="mt">25:00</b><small id="ml">Pronto</small></div>
-          <div class="ctrl">
-            <button id="bPlay" type="button" title="Iniciar / pausar" aria-label="Iniciar ou pausar">▶</button>
-            <button id="bSkip" type="button" title="Pular fase" aria-label="Pular fase">⏭</button>
+          <div class="mid">
+            <div class="tx"><b id="mt">25:00</b><small id="ml">Pronto</small></div>
+            <div class="ctrl">
+              <button id="bPlay" type="button" title="Iniciar / pausar" aria-label="Iniciar ou pausar">▶</button>
+              <button id="bSkip" type="button" title="Pular fase" aria-label="Pular fase">⏭</button>
+            </div>
           </div>
         </div>
       </div>

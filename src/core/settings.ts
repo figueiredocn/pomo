@@ -26,6 +26,10 @@ export interface Settings {
   volume: number;
   background: 'translucent' | 'transparent';
   clickThrough: boolean;
+  /** Verifica novas versões no GitHub (uma consulta a cada 6 h). */
+  checkUpdates: boolean;
+  /** Versão cujo aviso o usuário dispensou ("Depois"); volta só com uma versão mais nova. */
+  dismissedUpdate: string | null;
   /** Distância (px físicos) da mini-janela às bordas direita/inferior da área útil. */
   dx: number | null;
   dy: number | null;
@@ -40,6 +44,8 @@ export const DEFAULTS: Settings = {
   volume: 0.6,
   background: 'translucent',
   clickThrough: false,
+  checkUpdates: true,
+  dismissedUpdate: null,
   dx: null,
   dy: null,
 };
@@ -77,6 +83,8 @@ function sanitize(raw: Partial<Settings>): Settings {
     volume: typeof raw.volume === 'number' ? Math.min(1, Math.max(0, raw.volume)) : d.volume,
     background: raw.background === 'transparent' ? 'transparent' : 'translucent',
     clickThrough: raw.clickThrough === true,
+    checkUpdates: raw.checkUpdates !== false,
+    dismissedUpdate: typeof raw.dismissedUpdate === 'string' ? raw.dismissedUpdate.slice(0, 40) : null,
     dx: typeof raw.dx === 'number' ? raw.dx : null,
     dy: typeof raw.dy === 'number' ? raw.dy : null,
   };
