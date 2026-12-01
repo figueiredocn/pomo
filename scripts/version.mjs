@@ -20,7 +20,7 @@ const files = {
 };
 
 const CARGO_RE = /(\[package\][^\[]*?\nversion = ")([^"]+)(")/;
-const LOCK_RE = /(\[\[package\]\]\nname = "pomo"\nversion = ")([^"]+)(")/;
+const LOCK_RE = /(\[\[package\]\]\r?\nname = "pomo"\r?\nversion = ")([^"]+)(")/;
 const JSON_RE = /("version":\s*")([^"]+)(")/;
 
 function read(f) {
